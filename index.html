@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Check</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background: #0a0a0a;
+    color: #d4d4d4;
+    font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  
+  .terminal {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  
+  .header {
+    color: #6a6a6a;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #1f1f1f;
+    font-size: 12px;
+  }
+  
+  .header .prompt { color: #4ec9b0; }
+  .header .comment { color: #6a9955; }
+  
+  .code-block {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  
+  .keyword { color: #569cd6; }
+  .string { color: #ce9178; }
+  .variable { color: #9cdcfe; }
+  .comment { color: #6a9955; }
+  .function { color: #dcdcaa; }
+  .class-name { color: #4ec9b0; }
+  .operator { color: #d4d4d4; }
+  
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: #d4d4d4;
+    vertical-align: middle;
+    animation: blink 1s infinite;
+  }
+  
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+  
+  .output {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #1f1f1f;
+    opacity: 0;
+    transition: opacity 1.2s ease-in;
+  }
+  
+  .output.visible { opacity: 1; }
+  
+  .output .prompt { color: #4ec9b0; }
+  .output .result { color: #dcdcaa; margin: 8px 0; }
+  .output .final { 
+    color: #ce9178; 
+    margin-top: 24px;
+    font-style: italic;
+  }
+  
+  .skip-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: transparent;
+    border: 1px solid #333;
+    color: #6a6a6a;
+    font-family: inherit;
+    font-size: 11px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .skip-btn:hover {
+    border-color: #6a6a6a;
+    color: #d4d4d4;
+  }
+  
+  @media (max-width: 600px) {
+    body { font-size: 12px; padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="terminal">
+  <div class="header">
+    <span class="prompt">$</span> php relationship.php<br>
+    <span class="comment">// Project: Life with Sapfir_сat</span><br>
+    <span class="comment">// Version: 2026.12.17 (Stable Release)</span>
+  </div>
+  
+  <div class="code-block" id="code"></div>
+  <span class="cursor" id="cursor"></span>
+  
+  <div class="output" id="output">
+    <span class="prompt">$</span> <span class="result">Объект: Sapfir_сat.</span><br>
+    <span class="result">Статус: терапия работает.</span><br>
+    <span class="result">Вывод: можно расслабиться и жить счастливо.</span>
+    <div class="final">// Люблю тебя, медвежонок.</div>
+  </div>
+</div>
+
+<button class="skip-btn" id="skip">skip →</button>
+
+<script>
+  const code = `<?php
+
+class Relationship 
+{
+    private $partner = 'Sapfir_сat';
+    private $isOnTherapy = true;
+    private $viralLoad = 'undetectable'; // U=U
+    private $paranoia = true;
+
+    public function checkCompatibility()
+    {
+        // Риск равен нулю. Это задокументированный факт.
+        if ($this->isOnTherapy && $this->viralLoad === 'undetectable') {
+            
+            // Паранойя больше не поддерживается
+            $this->paranoia = false;
+            unset($this->anxiety); 
+            
+            return sprintf(
+                "Объект: %s. Статус: терапия работает. Вывод: можно расслабиться и жить счастливо.",
+                $this->partner
+            );
+        }
+        throw new Exception("Требуется обновление данных.");
+    }
+}
+
+$life = new Relationship();
+echo $life->checkCompatibility();`;
+
+  // Простая подсветка синтаксиса
+  function highlight(line) {
+    return line
+      .replace(/(&lt;\?php|\?&gt;)/g, '<span class="keyword">$1</span>')
+      .replace(/\b(class|private|public|function|if|return|new|throw|unset)\b/g, '<span class="keyword">$1</span>')
+      .replace(/(\/\/.*)/g, '<span class="comment">$1</span>')
+      .replace(/('[^']*')/g, '<span class="string">$1</span>')
+      .replace(/(\$[a-zA-Z_][a-zA-Z0-9_]*)/g, '<span class="variable">$1</span>')
+      .replace(/(Relationship|Exception)/g, '<span class="class-name">$1</span>');
+  }
+
+  const codeEl = document.getElementById('code');
+  const cursorEl = document.getElementById('cursor');
+  const outputEl = document.getElementById('output');
+  const skipBtn = document.getElementById('skip');
+  
+  let currentLine = 0;
+  let currentChar = 0;
+  let lines = code.split('\n');
+  let renderedLines = [];
+
+  function type() {
+    if (currentLine >= lines.length) {
+      finish();
+      return;
+    }
+
+    const line = lines[currentLine];
+    
+    if (currentChar === 0) {
+      renderedLines.push('');
+    }
+
+    if (currentChar < line.length) {
+      renderedLines[currentLine] += line[currentChar];
+      render();
+      currentChar++;
+      setTimeout(type, 18 + Math.random() * 25);
+    } else {
+      currentLine++;
+      currentChar = 0;
+      setTimeout(type, 60);
+    }
+  }
+
+  function render() {
+    const html = renderedLines.map(l => highlight(escapeHtml(l))).join('\n');
+    codeEl.innerHTML = html;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function finish() {
+    cursorEl.style.display = 'none';
+    skipBtn.style.display = 'none';
+    setTimeout(() => {
+      outputEl.classList.add('visible');
+    }, 600);
+  }
+
+  skipBtn.addEventListener('click', () => {
+    renderedLines = lines.slice();
+    render();
+    finish();
+  });
+
+  setTimeout(type, 500);
+</script>
+
+</body>
+</html>
