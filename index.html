@@ -108,8 +108,8 @@
 <div class="terminal">
   <div class="header">
     <span class="prompt">$</span> php relationship.php<br>
-    <span class="comment">// Project: Life with Sapfir_сat</span><br>
-    <span class="comment">// Version: 2026.12.17 (Stable Release)</span>
+    <span class="comment">// Project: status Sapfir_сat</span><br>
+    <span class="comment">// Version: 2026.12.23 (Stable Release)</span>
   </div>
   
   <div class="code-block" id="code"></div>
@@ -118,7 +118,8 @@
   <div class="output" id="output">
     <span class="prompt">$</span> <span class="result">Объект: Sapfir_сat.</span><br>
     <span class="result">Статус: терапия работает.</span><br>
-    <span class="result">Вывод: можно расслабиться и жить счастливо.</span>
+    <span class="comment" style="display: block; margin-top: 16px;">// Обновление данных: через 6 месяцев.</span>
+    <span class="result">Вывод: можно расслабиться и радоваться жизни.</span>
     <div class="final">// Люблю тебя, медвежонок.</div>
   </div>
 </div>
@@ -145,7 +146,7 @@ class Relationship
             unset($this->anxiety); 
             
             return sprintf(
-                "Объект: %s. Статус: терапия работает. Вывод: можно расслабиться и жить счастливо.",
+                "Объект: %s. Статус: терапия работает. Вывод: можно расслабиться и радоваться жизни.",
                 $this->partner
             );
         }
